@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REST Countries · Vue 3 + Fetch</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div id="app" class="container">
+    <header class="sticky">
+      <div>
+        <h1>🌍 REST Countries <span class="muted">· Vue 3 + fetch()</span></h1>
+        <div class="badge" aria-live="polite">Mostrando {{ filtered.length.toLocaleString('es-MX') }} / {{ countries.length.toLocaleString('es-MX') }} países</div>
+      </div>
+      <div class="controls" role="search">
+        <input type="search" v-model.trim="query" placeholder="Filtrar por nombre, capital, idioma o moneda…" aria-label="Buscar países" />
+        <select v-model="region" aria-label="Filtrar por región">
+          <option value="All">Todas las regiones</option>
+          <option v-for="r in regions" :key="r" :value="r">{{ r }}</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <section v-if="error" class="empty" role="alert">⚠️ {{ error }}</section>
+      <section v-else>
+        <div v-if="loading" class="loader" aria-label="Cargando"></div>
+
+        <div v-else>
+          <div v-if="filtered.length === 0" class="empty">No hay resultados con los filtros aplicados.</div>
+
+          <div v-else class="grid">
+            <article class="card" v-for="c in filtered" :key="c.name.common">
+              <img class="flag" :src="c.flags?.svg || c.flags?.png" :alt="'Bandera de ' + c.name.common" loading="lazy" />
+              <div class="card-body">
+                <h2 class="title">{{ c.name.common }}</h2>
+
+                <div class="row"><div class="label">Capital</div><div>{{ (c.capital && c.capital.join(', ')) || '—' }}</div></div>
+                <div class="row"><div class="label">Región</div><div>{{ c.region || '—' }}<span v-if="c.subregion"> / {{ c.subregion }}</span></div></div>
+                <div class="row"><div class="label">Población</div><div>{{ formatPopulation(c.population) }}</div></div>
+                <div class="row"><div class="label">Idiomas</div><div>{{ langList(c.languages) }}</div></div>
+                <div class="row"><div class="label">Moneda</div><div>{{ currencyList(c.currencies) }}</div></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Datos de <a href="https://restcountries.com/" target="_blank" rel="noopener">REST Countries</a>. Proyecto de ejemplo para Unidad 3.
+    </footer>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
